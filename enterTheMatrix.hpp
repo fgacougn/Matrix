@@ -67,7 +67,7 @@ bool isFmable(T *p)
 template <typename T>
 T max(T u, T v)
 {
-    if(u > v)
+    if (u > v)
         return u;
     return v;
 }
@@ -136,7 +136,7 @@ Vector<T> linear_combination(std::initializer_list<Vector<T>> u, std::initialize
 }
 
 template <typename T>
-T lerp(T u, T v, float t)
+T lerp(T u, T v, double t)
 {
     if (t < 0)
         t = 0;
@@ -154,10 +154,10 @@ T lerp(T u, T v, float t)
 }
 
 template <typename T>
-float angle_cos(Vector<T> u, Vector<T> v)
+double angle_cos(Vector<T> u, Vector<T> v)
 {
     T top = u.dot(v);
-    float bot = u.norm() * v.norm();
+    double bot = u.norm() * v.norm();
     return top / bot;
 }
 

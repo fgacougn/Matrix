@@ -1,2 +1,2 @@
 rule:
-	clear && c++ -g3 *.cpp && valgrind ./a.out
+	clear && c++ -g3 test.cpp && valgrind ./a.out

@@ -29,6 +29,7 @@ protected:
     {
         return (this->data);
     }
+    
     std::vector<T> getData()
     {
         return (this->data);
@@ -46,6 +47,7 @@ public:
         }
         this->size = newSize;
     }
+
     void setSize(int newSize, T zero)
     {
         if (newSize < 0)
@@ -135,6 +137,7 @@ public:
             this->data[i] = 0;
         }
     }
+
     // Vector<T> &operator=(Vector<T> &tocopy)
     // {
     //     for(int i = 0; i < this->size ; i++)
@@ -152,26 +155,31 @@ public:
     //     }
     //     return *this;
     // }
+
     Vector()
     {
         this->size = 0;
         this->data = {};
     }
+
     // Vector(std::vector<T> from)
     // {
     //     this->size = from.size();
     //     this->data = from;
     // }
+
     Vector(Vector<T> &from)
     {
         this->size = from.getSize();
         this->data = std::vector<T>(from.getData());
     }
+
     // Vector(Vector<T> from)
     // {
     //     this->size = from->getSize();
     //     this->data = std::vector<T>(from->getData());
     // }
+
     void setTo(Vector<T> &tocopy)
     {
         if (this->size != tocopy.getSize())
@@ -181,10 +189,12 @@ public:
             this->data[i] = tocopy[i];
         }
     }
+
     int getSize() const
     {
         return this->size;
     }
+
     void print() const
     {
         std::cout << "{";
@@ -198,6 +208,7 @@ public:
         }
         std::cout << "}";
     }
+
     void add(Vector &v)
     {
         if (this->size != v.getSize())
@@ -219,6 +230,7 @@ public:
                 this->data[i] += vData[i];
             }
     }
+
     T dot(Vector &v)
     {
         if (this->size != v.getSize() || this->size == 0)
@@ -236,6 +248,7 @@ public:
             retour += this->data[i] * v.data[i];
         return retour;
     }
+
     void sub(Vector &v)
     {
         if (this->size != v.getSize())
@@ -257,6 +270,7 @@ public:
                 this->data[i] -= vData[i];
             }
     }
+
     void scl(T a)
     {
         for (int i = 0; i < this->data.size(); i++)
@@ -264,52 +278,62 @@ public:
             this->data[i] *= a;
         }
     }
+
     const T &operator[](int index) const
     {
         if (index > this->size)
             throw std::invalid_argument("[]operator");
         return data[index];
     }
+
     T &operator[](int index)
     {
         if (index > this->size)
             throw std::invalid_argument("[]operator");
         return data[index];
     }
+
     Vector<T> &operator+=(Vector<T> &from)
     {
         this->add(from);
         return *this;
     }
+
     Vector<T> &operator+(Vector<T> &from)
     {
         this->add(from);
         return *this;
     }
+
     Vector<T> &operator-=(Vector<T> &from)
     {
         this->sub(from);
         return *this;
     }
+
     Vector<T> &operator-(Vector<T> &from)
     {
         this->sub(from);
         return *this;
     }
+
     Vector<T> &operator*=(T from)
     {
         this->scl(from);
         return *this;
     }
+
     Vector<T> &operator*(T from)
     {
         this->scl(from);
         return *this;
     }
+
     std::vector<T> toTab()
     {
         return this->data;
     }
+
     Matrix<T> *reshape(int dima, int dimb)
     {
         if (dima * dimb != this->size)
@@ -324,9 +348,9 @@ public:
         return new Matrix<T>(tab);
     }
 
-    float norm_1()
+    double norm_1()
     {
-        float sum = 0;
+        double sum = 0;
         for (int i = 0; i < this->size; i++)
         {
             sum += std::max(this->data[i], -this->data[i]);
@@ -334,9 +358,9 @@ public:
         return sum;
     }
 
-    float norm()
+    double norm()
     {
-        float sum = 0;
+        double sum = 0;
         for (int i = 0; i < this->size; i++)
         {
             sum += std::pow(this->data[i], 2);
@@ -344,9 +368,9 @@ public:
         return std::pow(sum, 0.5);
     }
 
-    float norm_inf()
+    double norm_inf()
     {
-        float sum = 0;
+        double sum = 0;
         for (int i = 0; i < this->size; i++)
         {
             sum = std::max(sum, std::max(this->data[i], -this->data[i]));

@@ -16,6 +16,9 @@ class Matrix
 private:
     std::vector<int> shape;
     Vector<Vector<T>> matrix;
+    T ideterminant;
+    int irank;
+    bool has_determinant = false;
 
     void setSize(int a, int b)
     {
@@ -37,6 +40,7 @@ private:
         }
         for (int i = 0; i < a; i++)
             this->matrix[i].setSize(b);
+        has_determinant = false;
     }
 
     std::vector<int> getShape() const
@@ -85,6 +89,8 @@ public:
         // {
         //     this->matrix.push_back(val);
         // }
+
+        has_determinant = false;
     }
 
     ~Matrix()
@@ -117,6 +123,8 @@ public:
         }
         this->setSize(from.size(), from.begin()->getSize());
         matrix = Vector<Vector<T>>(from);
+
+        has_determinant = false;
     }
 
     Matrix(std::initializer_list<Vector<T>> list)
@@ -144,6 +152,7 @@ public:
         // {
         //     this->matrix.push_back(val);
         // }
+        has_determinant = false;
     }
 
     Matrix(std::initializer_list<std::initializer_list<T>> list)
@@ -155,12 +164,14 @@ public:
         }
         // Assuming you already have a constructor that takes vector<Vector<T>>
         *this = Matrix(rows);
+        has_determinant = false;
     }
 
     Matrix(const Matrix<T> &from)
     {
         this->shape = from.getShape();
         this->matrix = from.getMatrix();
+        has_determinant = false;
     }
 
     Matrix()
@@ -168,6 +179,7 @@ public:
         this->shape[0] = 0;
         this->shape[1] = 0;
         this->matrix = {{}};
+        has_determinant = false;
     }
 
     // std::vector<int> getShape()
@@ -214,6 +226,7 @@ public:
             return;
         Vector<Vector<T>> &m = v.getMatrix();
         this->matrix.add(m);
+        has_determinant = false;
     }
 
     void sub(Matrix<T> &v)
@@ -222,6 +235,7 @@ public:
             return;
         Vector<Vector<T>> &m = v.getMatrix();
         this->matrix.sub(m);
+        has_determinant = false;
     }
 
     void scl(T a)
@@ -230,6 +244,7 @@ public:
         {
             this->matrix[i].scl(a);
         }
+        has_determinant = false;
     }
 
     Vector<T> *reshape()
@@ -251,41 +266,50 @@ public:
         {
             this->matrix[i] = value;
         }
+        has_determinant = false;
         return *this;
     }
+
     const Vector<T> &operator[](int index) const
     {
         return this->matrix[index];
     }
+
     Vector<T> &operator[](int index)
     {
         return this->matrix[index];
     }
+
     Matrix<T> &operator+=(Matrix<T> &from)
     {
         this->add(from);
         return *this;
     }
+
     Matrix<T> &operator+(Matrix<T> &from)
     {
         this->add(from);
         return *this;
     }
+
     Matrix<T> &operator-=(Matrix<T> &from)
     {
         this->sub(from);
         return *this;
     }
+
     Matrix<T> &operator-(Matrix<T> &from)
     {
         this->sub(from);
         return *this;
     }
+
     Matrix<T> &operator*=(T from)
     {
         this->scl(from);
         return *this;
     }
+
     Matrix<T> &operator*(T from)
     {
         this->scl(from);
@@ -308,6 +332,7 @@ public:
         }
         return retour;
     }
+
     Matrix<T> *mul_mat(Matrix<T> &from)
     {
         if (this->shape[1] != from.getShape()[0])
@@ -331,6 +356,7 @@ public:
         }
         return retour;
     }
+
     T trace()
     {
         if (!this->isSquare())
@@ -340,6 +366,7 @@ public:
             sum += matrix[i][i];
         return sum;
     }
+
     Matrix<T> *transpose()
     {
         Matrix<T> *retour;
@@ -354,6 +381,7 @@ public:
         }
         return retour;
     }
+
     void copyData(Matrix<T> *tocopy)
     {
         this->setSize(tocopy->shape[0], tocopy->shape[1]);
@@ -362,9 +390,13 @@ public:
             {
                 (*this)[i][j] = (*tocopy)[i][j];
             }
+        has_determinant = false;
     }
+
     Matrix<T> *row_echelon()
     {
+        T determinant = T(1);
+        int pivotage = 0;
         Matrix<T> *retour;
         retour = new Matrix<T>({{0}});
         retour->copyData(this);
@@ -388,6 +420,7 @@ public:
             }
             // std::cout << "dmax " << dmax << std::endl;
             // std::cout << *retour << std::endl;
+            determinant *= (*retour)[index][column];
             if ((*retour)[index][column])
             {
                 line += 1;
@@ -395,7 +428,7 @@ public:
                 (*retour)[index] *= 1 / (*retour)[index][column];
                 if (index != line && line < this->shape[0])
                 {
-
+                    pivotage++;
                     temp.zero();
                     temp = (*retour)[index];
                     // std::cout << "//" << temp << std::endl;
@@ -415,25 +448,143 @@ public:
                     }
                 }
             }
-            // std::cout << "**" << *retour << std::endl;
-            // {
-            //     // line = line + 1;
-            // //     this->matrix[index] *= 1/this->matrix[index][column];
-            // //     if(index != line)
-            // //     {
-            // //         temp.zero();
-            // // //         temp = this->matrix[index];
-            // // //         this->matrix[index] = this->matrix[line];
-            // // //         this->matrix[line] = this->matrix[index];
-            // //     }
-            // }
         }
+        this->irank = line + 1;
+        this->has_determinant = true;
+        this->ideterminant = determinant * (pivotage % 2 ? -1 : 1);
         return retour;
     }
 
-    T determinant() {
-        return 0;
+    T determinant()
+    {
+        if (!this->isSquare())
+            throw std::invalid_argument("determinant");
+        if (!this->has_determinant)
+            delete this->row_echelon();
+        return this->ideterminant;
     };
+
+    Matrix<T> *identite()
+    {
+        if (!this->isSquare())
+            throw std::invalid_argument("identite");
+        Matrix<T> *retour;
+        retour = new Matrix<T>({{0}});
+        retour->setSize(this->shape[1], this->shape[0]);
+        for (int i = 0; i < retour->shape[0]; i++)
+            (*retour)[i][i] = 1;
+        return retour;
+    }
+
+    Matrix<T> *gauss_Inverse()
+    {
+        Matrix<T> *identite = this->identite();
+        Matrix<T> *retour;
+        T coef;
+        retour = new Matrix<T>({{0}});
+        retour->copyData(this);
+        Vector<T> temp({0});
+        temp.setSize(this->shape[1]);
+        Vector<T> temp2({0});
+        temp2.setSize(this->shape[1]);
+        int line = -1, index;
+        T dmax;
+        for (int column = 0; column < this->shape[1] && line + 1 < this->shape[0]; column++)
+        {
+            index = line + 1;
+            dmax = this->matrix[index][column];
+            for (int i = index + 1; i < this->shape[0]; i++)
+            {
+                if (max((*retour)[i][column], -(*retour)[i][column]) > dmax)
+                {
+                    dmax = max((*retour)[i][column], -(*retour)[i][column]);
+                    index = i;
+                }
+            }
+            if ((*retour)[index][column])
+            {
+                line += 1;
+                coef = (*retour)[index][column];
+                (*retour)[index] *= 1 / coef;
+                (*identite)[index] *= 1 / coef;
+                if (index != line && line < this->shape[0])
+                {
+                    temp.zero();
+                    temp = (*retour)[index];
+                    temp2.zero();
+                    temp2 = (*identite)[index];
+                    (*retour)[index].setTo((*retour)[line]);
+                    (*retour)[line].setTo(temp);
+                    (*identite)[index].setTo((*identite)[line]);
+                    (*identite)[line].setTo(temp2);
+                }
+                for (int i = 0; i < this->shape[0]; i++)
+                {
+                    if (i != line)
+                    {
+                        temp.zero();
+                        temp += (*retour)[line];
+                        temp2.zero();
+                        temp2 += (*identite)[line];
+                        coef = (*retour)[i][column];
+                        (*retour)[i] -= temp * coef;
+                        (*identite)[i] -= temp2 * coef;
+                    }
+                }
+            }
+            else
+            {
+                delete retour;
+                delete identite;
+                return 0;
+            }
+        }
+        // bool perfection = false;
+        // while (!perfection)
+        // {
+        //     perfection = true;
+            for (int i = 0; i < retour->shape[0]; i++)
+            {
+                for (int j = i + 1; j < retour->shape[1]; j++)
+                {
+                    if ((*retour)[i][j])
+                    {
+                        // perfection = false;
+                        temp.zero();
+                        temp += (*retour)[j];
+                        temp2.zero();
+                        temp2 += (*identite)[j];
+                        coef = (*retour)[i][j];
+                        (*retour)[i] -= temp * coef;
+                        (*identite)[i] -= temp2 * coef;
+                    }
+                }
+            }
+        // }
+        delete retour;
+        return identite;
+    }
+
+    Matrix<T> *inverse()
+    {
+        if (!this->isSquare())
+            throw std::invalid_argument("inverse");
+        if (!this->has_determinant)
+            return this->gauss_Inverse();
+        else if (!this->ideterminant)
+            return 0;
+        Matrix<T> *retour;
+        retour = new Matrix<T>({{0}});
+        retour->setSize(this->shape[1], this->shape[0]);
+        return retour;
+    }
+
+    int rank()
+    {
+        if (!this->has_determinant)
+            delete this->row_echelon();
+        return this->irank;
+    }
 };
 
 template <typename T>
